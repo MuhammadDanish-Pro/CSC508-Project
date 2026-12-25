@@ -55,7 +55,7 @@ Make sure **Java (JDK)** is installed on your computer.
 
 | Name | Student ID | Main Contribution |
 | :--- | :--- | :--- |
-| [Member 1] | [ID] | [Task] |
-| [Member 2] | [ID] | [Task] |
-| [Member 3] | [ID] | [Task] |
-| [Member 4] | [ID] | [Task] |
+| [AHMAD DANISH AZHARIN BIN AHMAD JOSLI] | [2026132067] | [Task] |
+| [MUHAMMAD DANISH BIN SAMSONG BAHARIN] | [2026117227] | [Task] |
+| [MUHAMAD FAIEZ HAKIM BIN MOHD ZULKELI] | [2026138823] | [Task] |
+| [ANAS FARIHIN BIN JAZLAN] | [2026112541] | [Task] |
