@@ -34,4 +34,21 @@ public class RecordSearcher {
         }
         return matches;
     }
+
+    // Partial/case-insensitive match by student name (returns all matches)
+    public List<PrintJob> searchByStudentName(List<PrintJob> jobs, String studentName) {
+        List<PrintJob> matches = new ArrayList<>();
+        if (jobs == null || studentName == null) {
+            return matches;
+        }
+
+        String query = studentName.toLowerCase();
+        for (int i = 0; i < jobs.size(); i++) {
+            PrintJob job = jobs.get(i);
+            if (job != null && job.getStudentName() != null && job.getStudentName().toLowerCase().contains(query)) {
+                matches.add(job);
+            }
+        }
+        return matches;
+    }
 }
