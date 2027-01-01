@@ -1,11 +1,15 @@
-//Using Sequential Search
+package algo;
+
+import model.PrintJob;
+
 import java.util.ArrayList;
 import java.util.List;
 
+// Using Sequential Search
 public class RecordSearcher {
 
-    //Exact match by job ID (returns first match or null if not found)
-    public PrintJob searchByJobId(List<PrintJob> jobs, String jobId) {
+    // Exact match by job ID (returns first match or null if not found)
+    public static PrintJob searchByJobId(List<PrintJob> jobs, String jobId) {
         if (jobs == null || jobId == null) {
             return null;
         }
@@ -19,8 +23,8 @@ public class RecordSearcher {
         return null;
     }
 
-    //Partial/case-insensitive match by file name (returns all matches)
-    public List<PrintJob> searchByFileName(List<PrintJob> jobs, String fileName) {
+    // Partial/case-insensitive match by file name (returns all matches)
+    public static List<PrintJob> searchByFileName(List<PrintJob> jobs, String fileName) {
         List<PrintJob> matches = new ArrayList<>();
         if (jobs == null || fileName == null) {
             return matches;
@@ -37,7 +41,7 @@ public class RecordSearcher {
     }
 
     // Partial/case-insensitive match by student name (returns all matches)
-    public List<PrintJob> searchByStudentName(List<PrintJob> jobs, String studentName) {
+    public static List<PrintJob> searchByStudentName(List<PrintJob> jobs, String studentName) {
         List<PrintJob> matches = new ArrayList<>();
         if (jobs == null || studentName == null) {
             return matches;
