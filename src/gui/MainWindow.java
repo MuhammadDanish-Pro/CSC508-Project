@@ -20,10 +20,11 @@ public class MainWindow extends JFrame {
     private JTextField txtJobId, txtStudentName, txtFileName, txtPages, txtSearch;
     private JTable queueTable, historyTable;
     private DefaultTableModel queueModel, historyModel;
+    private JLabel lblSummary;
 
     public MainWindow() {
         setTitle("Campus Print Shop Manager");
-        setSize(950, 620);
+        setSize(1020, 680);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -33,6 +34,7 @@ public class MainWindow extends JFrame {
         initUI();
         refreshQueueTable(toPrintJobList(jobQueue.toList(), "JobQueue"));
         refreshHistoryTable(toPrintJobList(historyStack.toList(), "HistoryStack"));
+        updateSummary();
     }
 
     private void initUI() {
@@ -58,9 +60,9 @@ public class MainWindow extends JFrame {
 
         add(formPanel, BorderLayout.NORTH);
 
-        queueModel = new DefaultTableModel(
-                new String[]{"Job ID", "Student Name", "File Name", "Pages", "Status"}, 0
-        ) {
+        String[] columns = {"Job ID", "Student Name", "File Name", "Pages", "Cost (RM)", "Status"};
+
+        queueModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
                 return false;
@@ -68,9 +70,7 @@ public class MainWindow extends JFrame {
         };
         queueTable = new JTable(queueModel);
 
-        historyModel = new DefaultTableModel(
-                new String[]{"Job ID", "Student Name", "File Name", "Pages", "Status"}, 0
-        ) {
+        historyModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
                 return false;
@@ -86,10 +86,11 @@ public class MainWindow extends JFrame {
         splitPane.setDividerLocation(290);
         add(splitPane, BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new GridLayout(2, 1, 5, 5));
+        JPanel bottomPanel = new JPanel(new GridLayout(3, 1, 5, 5));
 
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
         JButton btnEnqueue = new JButton("Add Job");
+        JButton btnEdit = new JButton("Edit Job");
         JButton btnPrintNext = new JButton("Print Next");
         JButton btnToggleUndo = new JButton("Undo / Toggle Status");
         JButton btnDelete = new JButton("Delete Job");
@@ -98,6 +99,7 @@ public class MainWindow extends JFrame {
         JButton btnSave = new JButton("Save");
 
         actionPanel.add(btnEnqueue);
+        actionPanel.add(btnEdit);
         actionPanel.add(btnPrintNext);
         actionPanel.add(btnToggleUndo);
         actionPanel.add(btnDelete);
@@ -109,19 +111,28 @@ public class MainWindow extends JFrame {
         txtSearch = new JTextField(20);
         JButton btnSearchId = new JButton("Search by Job ID");
         JButton btnSearchFile = new JButton("Search by File Name");
+        JButton btnSearchStudent = new JButton("Search by Student");
         JButton btnReset = new JButton("Show All");
 
         searchPanel.add(new JLabel("Search:"));
         searchPanel.add(txtSearch);
         searchPanel.add(btnSearchId);
         searchPanel.add(btnSearchFile);
+        searchPanel.add(btnSearchStudent);
         searchPanel.add(btnReset);
+
+        JPanel summaryPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        summaryPanel.setBorder(BorderFactory.createTitledBorder("Shop Summary (RM 0.10 / page)"));
+        lblSummary = new JLabel();
+        summaryPanel.add(lblSummary);
 
         bottomPanel.add(actionPanel);
         bottomPanel.add(searchPanel);
+        bottomPanel.add(summaryPanel);
         add(bottomPanel, BorderLayout.SOUTH);
 
         btnEnqueue.addActionListener(e -> addPrintJob());
+        btnEdit.addActionListener(e -> editSelectedJob());
         btnPrintNext.addActionListener(e -> printNextJob());
         btnToggleUndo.addActionListener(e -> undoOrToggleHistory());
         btnDelete.addActionListener(e -> deleteSelectedJob());
@@ -129,11 +140,15 @@ public class MainWindow extends JFrame {
         btnSortName.addActionListener(e -> sortByStudentName());
         btnSearchId.addActionListener(e -> searchByJobId());
         btnSearchFile.addActionListener(e -> searchByFileName());
+        btnSearchStudent.addActionListener(e -> searchByStudentName());
         btnReset.addActionListener(e -> {
             txtSearch.setText("");
             refreshQueueTable(toPrintJobList(jobQueue.toList(), "JobQueue"));
         });
-        btnSave.addActionListener(e -> saveAll());
+        btnSave.addActionListener(e -> {
+            saveAll();
+            JOptionPane.showMessageDialog(this, "Records saved to data/records.txt.");
+        });
     }
 
     private JScrollPane wrapTable(String title, JTable table) {
@@ -189,8 +204,9 @@ public class MainWindow extends JFrame {
             return;
         }
 
-        if (asPrintJob(jobQueue.findById(id), "JobQueue.findById") != null) {
-            JOptionPane.showMessageDialog(this, "Job ID already exists in queue.");
+        if (asPrintJob(jobQueue.findById(id), "JobQueue.findById") != null
+                || asPrintJob(historyStack.findById(id), "HistoryStack.findById") != null) {
+            JOptionPane.showMessageDialog(this, "Job ID already exists in queue or history.");
             return;
         }
 
@@ -200,7 +216,74 @@ public class MainWindow extends JFrame {
 
         clearInputs();
         refreshQueueTable(toPrintJobList(jobQueue.toList(), "JobQueue"));
+        updateSummary();
         JOptionPane.showMessageDialog(this, "Print job added to queue.");
+    }
+
+    private void editSelectedJob() {
+        int row = queueTable.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a job in the queue to edit.");
+            return;
+        }
+
+        String id = String.valueOf(queueModel.getValueAt(row, 0));
+        PrintJob job = asPrintJob(jobQueue.findById(id), "JobQueue.findById");
+        if (job == null) {
+            JOptionPane.showMessageDialog(this, "Selected job was not found in the queue.");
+            return;
+        }
+
+        JTextField editStudent = new JTextField(job.getStudentName());
+        JTextField editFile = new JTextField(job.getFileName());
+        JTextField editPages = new JTextField(String.valueOf(job.getPages()));
+
+        JPanel editPanel = new JPanel(new GridLayout(4, 2, 6, 6));
+        editPanel.add(new JLabel("Job ID:"));
+        editPanel.add(new JLabel(job.getJobId()));
+        editPanel.add(new JLabel("Student Name:"));
+        editPanel.add(editStudent);
+        editPanel.add(new JLabel("File Name:"));
+        editPanel.add(editFile);
+        editPanel.add(new JLabel("Pages:"));
+        editPanel.add(editPages);
+
+        int option = JOptionPane.showConfirmDialog(
+                this, editPanel, "Edit Print Job", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
+        );
+        if (option != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        String student = editStudent.getText().trim();
+        String file = editFile.getText().trim();
+        String pagesText = editPages.getText().trim();
+
+        if (student.isEmpty() || file.isEmpty() || pagesText.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please fill in all fields.");
+            return;
+        }
+
+        int pages;
+        try {
+            pages = Integer.parseInt(pagesText);
+            if (pages <= 0) {
+                JOptionPane.showMessageDialog(this, "Pages must be greater than 0.");
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Pages must be a valid number.");
+            return;
+        }
+
+        job.setStudentName(student);
+        job.setFileName(file);
+        job.setPages(pages);
+
+        saveAll();
+        refreshQueueTable(toPrintJobList(jobQueue.toList(), "JobQueue"));
+        updateSummary();
+        JOptionPane.showMessageDialog(this, "Updated job: " + id);
     }
 
     private void printNextJob() {
@@ -221,6 +304,7 @@ public class MainWindow extends JFrame {
 
         refreshQueueTable(toPrintJobList(jobQueue.toList(), "JobQueue"));
         refreshHistoryTable(toPrintJobList(historyStack.toList(), "HistoryStack"));
+        updateSummary();
         JOptionPane.showMessageDialog(this, "Completed job: " + job.getJobId() + " (" + job.getFileName() + ")");
     }
 
@@ -249,6 +333,7 @@ public class MainWindow extends JFrame {
         saveAll();
         refreshQueueTable(toPrintJobList(jobQueue.toList(), "JobQueue"));
         refreshHistoryTable(toPrintJobList(historyStack.toList(), "HistoryStack"));
+        updateSummary();
     }
 
     private void deleteSelectedJob() {
@@ -262,6 +347,7 @@ public class MainWindow extends JFrame {
         if (jobQueue.removeById(id)) {
             saveAll();
             refreshQueueTable(toPrintJobList(jobQueue.toList(), "JobQueue"));
+            updateSummary();
             JOptionPane.showMessageDialog(this, "Deleted job: " + id);
         }
     }
@@ -309,9 +395,49 @@ public class MainWindow extends JFrame {
         refreshQueueTable(results);
     }
 
+    private void searchByStudentName() {
+        String key = txtSearch.getText().trim();
+        if (key.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter a student name to search.");
+            return;
+        }
+
+        List<PrintJob> results = RecordSearcher.searchByStudentName(toPrintJobList(jobQueue.toList(), "JobQueue"), key);
+        if (results.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No student matching: " + key);
+        }
+        refreshQueueTable(results);
+    }
+
     private void saveAll() {
         FileManager.saveJobs(jobQueue);
         FileManager.saveHistory(historyStack);
+    }
+
+    private void updateSummary() {
+        List<PrintJob> queuedJobs = toPrintJobList(jobQueue.toList(), "JobQueue");
+        List<PrintJob> historyJobs = toPrintJobList(historyStack.toList(), "HistoryStack");
+
+        int queuedPages = 0;
+        double queuedCost = 0.0;
+        for (PrintJob job : queuedJobs) {
+            queuedPages += job.getPages();
+            queuedCost += job.getCost();
+        }
+
+        int completedJobs = 0;
+        double completedRevenue = 0.0;
+        for (PrintJob job : historyJobs) {
+            if ("Completed".equalsIgnoreCase(job.getStatus())) {
+                completedJobs++;
+                completedRevenue += job.getCost();
+            }
+        }
+
+        lblSummary.setText(String.format(
+                "Queued Jobs: %d  |  Queued Pages: %d  |  Est. Queue Cost: RM %.2f  |  Completed Jobs: %d  |  Completed Revenue: RM %.2f",
+                queuedJobs.size(), queuedPages, queuedCost, completedJobs, completedRevenue
+        ));
     }
 
     private void refreshQueueTable(List<PrintJob> list) {
@@ -322,6 +448,7 @@ public class MainWindow extends JFrame {
                     job.getStudentName(),
                     job.getFileName(),
                     job.getPages(),
+                    String.format("%.2f", job.getCost()),
                     job.getStatus()
             });
         }
@@ -335,6 +462,7 @@ public class MainWindow extends JFrame {
                     job.getStudentName(),
                     job.getFileName(),
                     job.getPages(),
+                    String.format("%.2f", job.getCost()),
                     job.getStatus()
             });
         }

@@ -1,4 +1,10 @@
-QUEUE|J002|Nur Aisyah|lab_report.pdf|12|Queued
-QUEUE|J003|Hafiz Rahman|poster.png|1|Queued
+QUEUE|J005|Hafiz Rahman|poster.png|1|Queued
+QUEUE|J006|Amirul Hakim|csc508_notes.pdf|5|Queued
+QUEUE|J007|Farah Nabila|project_proposal.docx|12|Queued
+QUEUE|J008|Daniel Lim|resume_final.pdf|2|Queued
+QUEUE|J009|Nur Aisyah|slide_deck.pptx|5|Queued
+QUEUE|J010|Zainab Yusof|thesis_draft.pdf|24|Queued
+QUEUE|J004|Nur Aisyah|lab_report.pdf|12|Queued
+HISTORY|J003|Irfan Syahmi|tutorial3.pdf|8|Completed
+HISTORY|J002|Aina Sofia|cover_letter.docx|1|Undone
 HISTORY|J001|Siti Aminah|assignment1.docx|5|Completed
- 
