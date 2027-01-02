@@ -12,7 +12,8 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-// Saves and loads records in data/records.txt Line format: SECTION|jobId|studentName|fileName|pages|status
+// Saves and loads records in data/records.txt
+// Line format: SECTION|jobId|studentName|fileName|pages|status
 // SECTION is QUEUE or HISTORY
 public class FileManager {
     private static final Path FILE = Paths.get("data", "records.txt");
@@ -55,6 +56,9 @@ public class FileManager {
         List<PrintJob> jobs = new ArrayList<>();
         try {
             for (String line : readLines()) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
                 String[] parts = line.split("\\|", -1);
                 if (parts.length != 6 || !parts[0].equals(section)) {
                     continue;
@@ -77,11 +81,17 @@ public class FileManager {
         try {
             List<String> lines = new ArrayList<>();
             for (String line : readLines()) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
                 if (!line.startsWith(section + "|")) {
                     lines.add(line);
                 }
             }
             for (Object item : items) {
+                if (!(item instanceof PrintJob)) {
+                    continue;
+                }
                 PrintJob job = (PrintJob) item;
                 lines.add(String.join("|",
                         section,
@@ -100,6 +110,6 @@ public class FileManager {
 
     // "|" separates the fields, so it cannot appear inside one
     private static String clean(String text) {
-        return text.replace('|', '/');
+        return text == null ? "" : text.replace('|', '/');
     }
 }
