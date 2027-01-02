@@ -1,0 +1,4 @@
+QUEUE|J002|Nur Aisyah|lab_report.pdf|12|Queued
+QUEUE|J003|Hafiz Rahman|poster.png|1|Queued
+HISTORY|J001|Siti Aminah|assignment1.docx|5|Completed
+ 
